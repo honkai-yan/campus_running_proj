@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: campus_princh_runner
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: campus_princh_running_admin
+    password: Campus_Princh_Running$2025_11_14
+    url: jdbc:mysql://160.202.237.79:3306/campus_princh_running?useSSL=true&serverTimezone=UTC&characterEncoding=utf-8
+
+mybatis:
+  mapper-locations: classpath:/mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+my-jwt:
+  secret: campus_+princh+-running#sys_Token
+  key-id: campus_princh_running_sys
+  issuer: campus_princh_running_sys
+  subject: campus_princh_running_sys_user

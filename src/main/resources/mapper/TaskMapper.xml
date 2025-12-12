@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.peter.degisnpattern.campus_princh_runner.mapper.TaskMapper">
+
+    <select id="selectAllTasks">
+        select * from tb_task
+        <where>
+            <if test="status != null and status != 'all'">
+                 status=#{status}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+                and
+                (
+                    title like concat(#{keyword}, '%')
+                    or
+                    `description` like concat(#{keyword}, '%')
+                    or
+                    pickup_place like concat(#{keyword}, '%')
+                    or
+                    dropoff_place like concat(#{keyword}, '%')
+                )
+            </if>
+
+            <if test="role == 'runner'">
+                <if test="status != 'open'">
+                    and runner_id = #{userId}
+                </if>
+            </if>
+        </where>
+        order by id
+        limit #{index}, #{pageSize};
+    </select>
+
+    <select id="selectTaskById">
+        select * from tb_task where id=#{id}
+    </select>
+
+    <insert id="createTask" parameterType="com.peter.degisnpattern.campus_princh_runner.entity.Task" useGeneratedKeys="true" keyProperty="id">
+        insert into tb_task
+            (title, description, reward, pickup_place, dropoff_place, deadline, status, requester_id, runner_id, created_at)
+        values (#{title}, #{description}, #{reward}, #{pickupPlace}, #{dropoffPlace}, #{deadline}, #{status}, #{requesterId}, 0, now())
+    </insert>
+
+    <update id="acceptTask">
+        update tb_task set status='accepted', runner_id=#{runnerId} where id=#{taskId}
+    </update>
+
+    <insert id="createTaskImage">
+        insert into tb_task_image (task_id, image_base64)
+        values (#{taskId},#{img})
+    </insert>
+
+    <select id="selectTaskImages">
+        select image_base64 from tb_task_image where id=#{taskId}
+    </select>
+
+    <select id="selectCommentsByTaskId">
+        select * from tb_comment where task_id=#{taskId}
+    </select>
+
+    <update id="completeTask">
+        update tb_task set status='done' where id=#{taskId} and runner_id=#{runnerId}
+    </update>
+
+    <insert id="createComment" useGeneratedKeys="true" keyProperty="id">
+        insert into tb_comment (task_id, user_id, user_nickname, user_avatar, rating, content, created_at)
+        values (#{taskId}, #{userId}, #{userNickname}, #{userAvatar}, #{rating}, #{content}, now())
+    </insert>
+
+    <select id="selectCommentById">
+        select * from tb_comment where id=#{id}
+    </select>
+
+</mapper>
